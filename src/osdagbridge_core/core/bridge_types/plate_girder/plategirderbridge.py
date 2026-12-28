@@ -531,11 +531,9 @@ class PlateGirderBridge:
         """
         import math
         from .initial_sizing import BridgeConfigurationSolver
-        from osdagbridge.core.utils.common import SAIL_APPROVED_THICKNESS_VALUES
+        from osdagbridge_core.core.utils.common import SAIL_APPROVED_THICKNESS_VALUES
 
         inp = self.input_dict
-        if str(inp.get(KEY_DESIGN_MODE, '')).strip() != 'Optimized':
-            return
 
         sail_mm = sorted(float(s) for s in SAIL_APPROVED_THICKNESS_VALUES)
 
