@@ -35,6 +35,8 @@ from osdagbridge.core.bridge_types.plate_girder.initial_sizing import steel_i_se
 from osdagbridge.core.bridge_types.plate_girder.results_data import composite_stiffness_props
 
 # -------------------------------------------------------------------------------------------------------
+DCR_SAFETY_THRESHOLD = 0.97     # safety threshold for design checks (should be < 1)
+
 def sqrt(x):
     try:
         return math.sqrt(x)
@@ -230,7 +232,7 @@ def adjust_demands(demand:DemandEnvelope, config: BridgeConfig, girder_section: 
     Iz_girder = girder_section.Iz_steel # in mm^2
     I_comp_girder = girder_props[KEY_COMP_I]     # second moment of inertia along strong axis of composite section in mm^2
     
-    demand.M_girder_sw_kNm *= (area / (area_original * 0.97))
+    demand.M_girder_sw_kNm *= (area / area_original)
     demand.M_construction_kNm -= config.geometry.span * config.geometry.span * (area_original - area) * DEFAULT_STEEL_DENSITY / 8
     # demand.Mu_kNm = demand.Mu_kNm - config.geometry.cross_bracing_spacing_m * config.geometry.cross_bracing_spacing_m * (area_original - area) * DEFAULT_STEEL_DENSITY / 8
     # demand.Mx_kNm *= (area / area_original)
@@ -269,7 +271,7 @@ def objective_function(g_demand: DemandEnvelope, g_config:BridgeConfig, x: np.nd
     engine = DCREngine(demand, capacity)
     engine.run_all_checks()
     
-    if engine.max_dcr() >= 1.0:
+    if engine.max_dcr() >= DCR_SAFETY_THRESHOLD:
         return float(np.inf)
 
     g_area = (D - tf_top - tf_bot) * tw + bf_top * tf_top + bf_bot * tf_bot
