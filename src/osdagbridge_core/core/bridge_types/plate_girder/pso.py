@@ -214,7 +214,6 @@ class PSO:
         best_f : its objective value (np.inf => no feasible design was found).
         """
         pos, vel, fit = self._init_swarm()
-        file_path = r"E:\Osdag\OsdagBridge\src\osdagbridge\core\bridge_types\plate_girder\pso_results.csv"
         data = []
         pbest_pos = pos.copy()
         pbest_fit = fit.copy()
@@ -271,12 +270,6 @@ class PSO:
                 if self.verbose:
                     print(f"Converged: no significant improvement for {self.stall_iter} iterations.")
                 break
-        
-        import csv
-        with open(file = file_path, mode="a", newline="", encoding="utf-8") as file:
-            
-            writer = csv.writer(file)
-            writer.writerows(data)
             
         if not math.isfinite(gbest_fit):
             warnings.warn(
